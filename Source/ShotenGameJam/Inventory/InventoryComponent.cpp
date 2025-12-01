@@ -35,7 +35,7 @@ void UInventoryComponent::TickComponent(float DeltaTime, ELevelTick TickType, FA
 void UInventoryComponent::AddItem(FName Id, int32 Quantity)
 {
 	Items.FindOrAdd(Id) += Quantity;
-
+	OnInventoryUpdated.Broadcast();
 	DebugInventory();
 }
 
@@ -49,4 +49,52 @@ void UInventoryComponent::DebugInventory()
 	}
 
 	UE_LOG(LogTemp, Warning, TEXT("====================="));
+}
+
+TArray<FName> UInventoryComponent::GetItemKeys() const
+{
+	TArray<FName> Keys;
+	Items.GetKeys(Keys);
+	return Keys;
+}
+
+int32 UInventoryComponent::GetItemQuantity(FName Id) const
+{
+	const int32* Quantity = Items.Find(Id);
+	return Quantity ? *Quantity : 0;
+}
+
+FName UInventoryComponent::GetSelectedItem() const
+{
+	TArray<FName> Keys = GetItemKeys();
+	if (Keys.IsValidIndex(SelectedSlot))
+	{
+		return Keys[SelectedSlot];
+	}
+	return NAME_None;
+}
+
+void UInventoryComponent::SetSelectedSlot(int32 NewSlot)
+{
+	SelectedSlot = FMath::Clamp(NewSlot, 0, Items.Num() - 1);
+
+	OnInventoryUpdated.Broadcast();
+
+	UE_LOG(LogTemp, Log, TEXT("Selected Slot : %d"), SelectedSlot);
+}
+
+void UInventoryComponent::CycleSlot(int32 Direction)
+{
+	int32 NewSlot = SelectedSlot + Direction;
+    
+	if (NewSlot >= Items.Num() - 1)
+	{
+		NewSlot = 0;
+	}
+	else if (NewSlot < 0)
+	{
+		NewSlot = Items.Num() - 1;
+	}
+    
+	SetSelectedSlot(NewSlot);
 }

@@ -72,6 +72,28 @@ void AShotenGameJamCharacter::SetupPlayerInputComponent(UInputComponent* PlayerI
 
 		// Interact
 		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Completed, this, &AShotenGameJamCharacter::Interact);
+
+		// Change Inventory selected item
+		UE_LOG(LogTemp, Warning, TEXT("CycleSlotAction pointer: %p"), CycleSlotAction);
+		if (CycleSlotAction)
+		{
+			EnhancedInputComponent->BindAction(CycleSlotAction, ETriggerEvent::Triggered, this, &AShotenGameJamCharacter::OnCycleSlot);
+			UE_LOG(LogTemp, Warning, TEXT("CycleSlotAction bindé"));
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("CycleSlotAction problem au bind !!!"));
+		}
+
+		if (SelectSlotAction)
+		{
+			EnhancedInputComponent->BindAction(SelectSlotAction, ETriggerEvent::Triggered, this, &AShotenGameJamCharacter::OnSelectSlot);
+			UE_LOG(LogTemp, Warning, TEXT("SelectSlotAction bindé"));
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("SelectSlotAction problem au bind !!!"));
+		}
 	}
 	else
 	{
@@ -144,4 +166,30 @@ void AShotenGameJamCharacter::Interact(const FInputActionValue& Value)
 	        IHarvestable::Execute_Interact(HitResult.GetActor(), this);
 	    }
 	}
+}
+
+void AShotenGameJamCharacter::OnCycleSlot(const FInputActionValue& Value)
+{
+	UE_LOG(LogTemp, Warning, TEXT("OnCycleSlot appelé ! Value: %f"), Value.Get<float>());
+
+	if (!Inventory) return;
+
+	// Value.Get<float>() return 1.0 (scroll up) or -1.0 (scroll down)
+	float ScrollValue = Value.Get<float>();
+    
+	if (ScrollValue > 0.0f)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Scroll UP"));
+		Inventory->CycleSlot(1); // Slot suivant
+	}
+	else if (ScrollValue < 0.0f)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Scroll DOWN"));
+		Inventory->CycleSlot(-1); // Slot précédent
+	}
+}
+
+void AShotenGameJamCharacter::OnSelectSlot(const FInputActionValue& Value)
+{
+	UE_LOG(LogTemp, Warning, TEXT("OnSelectSlot appelé ! Value: %f"), Value.Get<float>());
 }

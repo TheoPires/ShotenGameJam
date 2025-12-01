@@ -6,6 +6,7 @@
 #include "Components/ActorComponent.h"
 #include "InventoryComponent.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnInventoryUpdated);
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class SHOTENGAMEJAM_API UInventoryComponent : public UActorComponent
@@ -27,6 +28,24 @@ public:
 	UPROPERTY(VisibleAnywhere)
 	TMap<FName,int32> Items;
 
+	UPROPERTY(BlueprintAssignable, Category = "Inventory")
+	FOnInventoryUpdated OnInventoryUpdated;
+	
 	void AddItem(FName Id, int32 Quantity);
 	void DebugInventory();
+
+	
+	UFUNCTION(BlueprintCallable, Category = "Inventory")
+	TArray<FName> GetItemKeys() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Inventory")
+	int32 GetItemQuantity(FName Id) const;
+
+	UPROPERTY(BlueprintReadWrite, Category = "Inventory")
+	int32 SelectedSlot = 0;
+
+	UFUNCTION(BlueprintCallable, Category = "Inventory")
+	FName GetSelectedItem() const;
+	void SetSelectedSlot(int32 NewSlot);
+	void CycleSlot(int32 Direction);
 };

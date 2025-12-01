@@ -21,6 +21,8 @@ class AShotenGameJamCharacter : public ACharacter
 {
 	GENERATED_BODY()
 
+	AShotenGameJamCharacter();
+
 	/** Pawn mesh: 1st person view (arms; seen only by self) */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category=Mesh, meta = (AllowPrivateAccess = "true"))
 	USkeletalMeshComponent* Mesh1P;
@@ -36,23 +38,23 @@ class AShotenGameJamCharacter : public ACharacter
 	/** Move Input Action */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category=Input, meta=(AllowPrivateAccess = "true"))
 	UInputAction* MoveAction;
-	
-public:
-	AShotenGameJamCharacter();
 
-protected:
-	virtual void BeginPlay();
-
-public:
-		
 	/** Look Input Action */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* LookAction;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* InteractAction;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* CycleSlotAction;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* SelectSlotAction;
+	
 protected:
+	virtual void BeginPlay();
+
 	/** Called for movement input */
 	void Move(const FInputActionValue& Value);
 
@@ -61,8 +63,11 @@ protected:
 
 	/** Called for interaction */
 	void Interact(const FInputActionValue& Value);
+
+	void OnCycleSlot(const FInputActionValue& Value);
 	
-protected:
+	void OnSelectSlot(const FInputActionValue& Value);
+
 	// APawn interface
 	virtual void SetupPlayerInputComponent(UInputComponent* InputComponent) override;
 	// End of APawn interface
